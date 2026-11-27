@@ -1,3 +1,5 @@
+using CheeseAndScrewdriver.AcceptanceTests.Journeys;
+
 namespace CheeseAndScrewdriver.AcceptanceTests;
 
 public class ProductBrowsingTests : IDisposable

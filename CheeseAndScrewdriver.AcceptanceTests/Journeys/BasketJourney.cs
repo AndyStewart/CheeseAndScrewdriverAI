@@ -1,7 +1,7 @@
 using CheeseAndScrewdriver.Shopping;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CheeseAndScrewdriver.AcceptanceTests;
+namespace CheeseAndScrewdriver.AcceptanceTests.Journeys;
 
 public sealed class BasketJourney : IDisposable
 {
@@ -20,34 +20,4 @@ public sealed class BasketJourney : IDisposable
     }
 
     public void Dispose() => _session.Dispose();
-}
-
-public record BasketLineShown(string Name, string Price);
-
-public sealed class ShoppingBasket(IBasket basket, TestProductRepository repository)
-{
-    public async Task Add(string productName)
-    {
-        var product = repository.Products.Single(p => p.Name == productName);
-        await basket.AddAsync(product.Id);
-    }
-
-    public async Task<BasketView> View() => new(await basket.ViewAsync());
-}
-
-public sealed class BasketView(BasketContents contents)
-{
-    public Task ShowsExactlyLines(params BasketLineShown[] expected)
-    {
-        Assert.Equal(
-            expected,
-            contents.Lines.Select(line => new BasketLineShown(line.Name, line.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))));
-        return Task.CompletedTask;
-    }
-
-    public Task ShowsTotal(decimal expected)
-    {
-        Assert.Equal(expected, contents.Total);
-        return Task.CompletedTask;
-    }
 }

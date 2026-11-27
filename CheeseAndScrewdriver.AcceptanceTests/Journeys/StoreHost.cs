@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
-namespace CheeseAndScrewdriver.AcceptanceTests;
+namespace CheeseAndScrewdriver.AcceptanceTests.Journeys;
 
 public sealed class StoreHost : IDisposable
 {
