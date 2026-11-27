@@ -21,10 +21,10 @@ public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContex
         });
 
         modelBuilder.Entity<Cheese>().HasData(
-            new Cheese { Id = 1, Name = "Cheddar", Description = "Mature and crumbly", Price = 4.50m, ExpiryDate = new DateOnly(2026, 11, 29) },
-            new Cheese { Id = 2, Name = "Brie", Description = "Soft and creamy", Price = 3.25m, ExpiryDate = new DateOnly(2026, 12, 10) });
+            Cheese.OfferForSale(1, "Cheddar", "Mature and crumbly", 4.50m, new DateOnly(2026, 11, 29)),
+            Cheese.OfferForSale(2, "Brie", "Soft and creamy", 3.25m, new DateOnly(2026, 12, 10)));
         modelBuilder.Entity<Screwdriver>().HasData(
-            new Screwdriver { Id = 3, Name = "Phillips No. 2", Description = "Cross-head for everyday screws", Price = 6.75m },
-            new Screwdriver { Id = 4, Name = "Flathead 5mm", Description = "Slotted driver for flat screws", Price = 5.00m });
+            Screwdriver.OfferForSale(3, "Phillips No. 2", "Cross-head for everyday screws", 6.75m),
+            Screwdriver.OfferForSale(4, "Flathead 5mm", "Slotted driver for flat screws", 5.00m));
     }
 }

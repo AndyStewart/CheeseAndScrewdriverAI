@@ -4,6 +4,8 @@ using Architecture = ArchUnitNET.Domain.Architecture;
 using ArchLoader = ArchUnitNET.Loader.ArchLoader;
 using ArchUnitNET.xUnit;
 using CheeseAndScrewdriver.ProductBrowsing;
+using CheeseAndScrewdriver.Web.Data;
+using Microsoft.EntityFrameworkCore;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace CheeseAndScrewdriver.ArchitectureTests;
@@ -78,6 +80,53 @@ public class ArchitectureTests
         {
             CheckDataType(dto, dto.Name, visited);
         }
+    }
+
+    [Fact]
+    public void Entities_encapsulate_state_behind_business_methods()
+    {
+        using var context = new StoreDbContext(new DbContextOptionsBuilder<StoreDbContext>().UseSqlServer().Options);
+        var entities = context.Model.GetEntityTypes()
+            .Select(entity => entity.ClrType)
+            .Where(type => type.Assembly == _domain)
+            .Distinct()
+            .ToArray();
+        Assert.NotEmpty(entities);
+
+        var setters = PropertyMembers().That().AreDeclaredIn(entities)
+            .And().AreNotStatic().And().HaveSetter()
+            .Should().HavePrivateSetter()
+            .Because("entity state changes must go through business-named methods")
+            .WithoutRequiringPositiveResults();
+
+        var constructors = MethodMembers().That().AreDeclaredIn(entities)
+            .And().AreConstructors()
+            .Should().NotBePublic()
+            .Because("entities are offered through business-named factory methods")
+            .WithoutRequiringPositiveResults();
+
+        var fields = FieldMembers().That().AreDeclaredIn(entities)
+            .And().AreNotStatic().And().AreNotReadOnly()
+            .Should().BePrivate()
+            .Because("fields must not bypass entity encapsulation")
+            .WithoutRequiringPositiveResults();
+
+        var setterNames = entities.ToDictionary(
+            entity => entity.FullName!,
+            entity => entity.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .Select(property => $"Set{property.Name}(").ToArray(),
+            StringComparer.Ordinal);
+
+        var businessMethods = MethodMembers().That().AreDeclaredIn(entities)
+            .And().ArePublic().And().AreNoConstructors()
+            .Should().FollowCustomCondition(
+                method => !method.Name.StartsWith("Set(", StringComparison.Ordinal) &&
+                    !setterNames[method.DeclaringType.FullName].Any(name => method.Name.StartsWith(name, StringComparison.Ordinal)),
+                "use business-named operations",
+                "a property-shaped mutator replaces business intent")
+            .WithoutRequiringPositiveResults();
+
+        setters.And(constructors).And(fields).And(businessMethods).Check(_architecture);
     }
 
     private static bool IsPrimaryPort(Type type) =>

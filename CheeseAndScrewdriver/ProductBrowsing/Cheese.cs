@@ -2,7 +2,16 @@ namespace CheeseAndScrewdriver.ProductBrowsing;
 
 public sealed class Cheese : Product
 {
-    public required DateOnly ExpiryDate { get; set; }
+    private Cheese(int id, string name, string description, decimal price, DateOnly expiryDate)
+        : base(id, name, description, price)
+    {
+        ExpiryDate = expiryDate;
+    }
+
+    public DateOnly ExpiryDate { get; private set; }
+
+    public static Cheese OfferForSale(int id, string name, string description, decimal price, DateOnly expiryDate) =>
+        new(id, name, description, price, expiryDate);
 
     public CheeseExpiryStatus ExpiryStatusOn(DateOnly today)
     {

@@ -6,13 +6,9 @@ public sealed class Stock(TestProductRepository repository)
 {
     public Task Cheeses(params StockedCheese[] cheeses)
     {
-        SetCategory<Cheese>(cheeses.Select(cheese => new Cheese
-        {
-            Name = cheese.Name,
-            Description = cheese.Description,
-            Price = cheese.Price,
-            ExpiryDate = cheese.ExpiryDate
-        }));
+        var firstId = NextProductId();
+        SetCategory<Cheese>(cheeses.Select((cheese, index) => Cheese.OfferForSale(
+            firstId + index, cheese.Name, cheese.Description, cheese.Price, cheese.ExpiryDate)));
         return Task.CompletedTask;
     }
 
@@ -20,12 +16,9 @@ public sealed class Stock(TestProductRepository repository)
 
     public Task Screwdrivers(params StockedScrewdriver[] screwdrivers)
     {
-        SetCategory<Screwdriver>(screwdrivers.Select(screwdriver => new Screwdriver
-        {
-            Name = screwdriver.Name,
-            Description = screwdriver.Description,
-            Price = screwdriver.Price
-        }));
+        var firstId = NextProductId();
+        SetCategory<Screwdriver>(screwdrivers.Select((screwdriver, index) => Screwdriver.OfferForSale(
+            firstId + index, screwdriver.Name, screwdriver.Description, screwdriver.Price)));
         return Task.CompletedTask;
     }
 
@@ -38,10 +31,8 @@ public sealed class Stock(TestProductRepository repository)
             .Where(product => product is not TProduct)
             .Concat(products)
             .ToArray();
-        for (var i = 0; i < all.Length; i++)
-        {
-            all[i].Id = i + 1;
-        }
         repository.Products = all;
     }
+
+    private int NextProductId() => repository.Products.Select(product => product.Id).DefaultIfEmpty().Max() + 1;
 }
