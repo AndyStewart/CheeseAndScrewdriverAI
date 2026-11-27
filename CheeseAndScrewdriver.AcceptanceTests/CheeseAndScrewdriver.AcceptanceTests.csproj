@@ -24,4 +24,17 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <Target Name="ValidateAcceptanceTestLayout" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <_RootNonTestSource Include="@(Compile)"
+                          Condition="'%(Compile.RelativeDir)' == '' and '$([System.String]::Copy(`%(Compile.Filename)`).EndsWith(`Tests`))' != 'True'" />
+      <_NestedTestSource Include="@(Compile)"
+                         Condition="'%(Compile.RelativeDir)' != '' and '$([System.String]::Copy(`%(Compile.Filename)`).EndsWith(`Tests`))' == 'True'" />
+    </ItemGroup>
+    <Error Condition="'@(_RootNonTestSource)' != ''"
+           Text="Only *Tests.cs files belong at the acceptance-test project root. Move these files into a subdirectory: @(_RootNonTestSource, ', ')." />
+    <Error Condition="'@(_NestedTestSource)' != ''"
+           Text="Acceptance test files must live at the project root: @(_NestedTestSource, ', ')." />
+  </Target>
+
 </Project>
