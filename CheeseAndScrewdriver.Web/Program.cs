@@ -1,7 +1,6 @@
 using CheeseAndScrewdriver.Shopping;
 using CheeseAndScrewdriver.ProductBrowsing;
-using CheeseAndScrewdriver.ProductBrowsing.Contracts;
-using CheeseAndScrewdriver.Shopping.Contracts;
+using CheeseAndScrewdriver;
 using CheeseAndScrewdriver.Web.Components;
 using CheeseAndScrewdriver.Web.Data;
 using Microsoft.EntityFrameworkCore;

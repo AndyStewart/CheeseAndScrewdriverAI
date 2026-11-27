@@ -1,7 +1,8 @@
 ﻿@page "/"
 @using System.Globalization
-@using CheeseAndScrewdriver.ProductBrowsing.Contracts
-@using CheeseAndScrewdriver.Shopping.Contracts
+@using CheeseAndScrewdriver
+@using CheeseAndScrewdriver.ProductBrowsing
+@using CheeseAndScrewdriver.Shopping
 @inject IProductSelection Selection
 @inject IBasket Basket
 
@@ -69,8 +70,8 @@
 
 @code {
     private static readonly CultureInfo Gbp = CultureInfo.GetCultureInfo("en-GB");
-    private IReadOnlyList<ProductSummary>? products;
-    private BasketContents contents = new([]);
+    private IReadOnlyList<ProductSummaryDto>? products;
+    private BasketContentsDto contents = new([]);
 
     private async Task AddAsync(int productId)
     {

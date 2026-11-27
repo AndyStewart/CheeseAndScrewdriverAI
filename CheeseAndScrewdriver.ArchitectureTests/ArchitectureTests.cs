@@ -10,7 +10,7 @@ namespace CheeseAndScrewdriver.ArchitectureTests;
 
 public class ArchitectureTests
 {
-    private const string _contractsNamespace = @"^CheeseAndScrewdriver\..*\.Contracts(\..*)?$";
+    private const string _rootNamespace = "CheeseAndScrewdriver";
     private static readonly Assembly _domain = typeof(Product).Assembly;
     private static readonly Architecture _architecture = new ArchLoader()
         .LoadAssemblies(_domain, typeof(Program).Assembly)
@@ -30,12 +30,13 @@ public class ArchitectureTests
     }
 
     [Fact]
-    public void Contracts_do_not_depend_on_domain_internals()
+    public void Primary_ports_and_dtos_do_not_depend_on_domain_internals()
     {
+        var boundary = _domain.GetExportedTypes().Where(IsBoundaryType).ToArray();
         var internals = Types().That().ResideInAssembly(_domain)
-            .And().DoNotResideInNamespaceMatching(_contractsNamespace);
+            .And().AreNot(boundary);
 
-        Types().That().ResideInNamespaceMatching(_contractsNamespace)
+        Types().That().Are(boundary)
             .Should().NotDependOnAny(internals)
             .Because("primary ports and DTOs must not expose entities or implementations")
             .Check(_architecture);
@@ -44,8 +45,9 @@ public class ArchitectureTests
     [Fact]
     public void Components_only_access_the_domain_through_contracts()
     {
+        var boundary = _domain.GetExportedTypes().Where(IsBoundaryType).ToArray();
         var internals = Types().That().ResideInAssembly(_domain)
-            .And().DoNotResideInNamespaceMatching(_contractsNamespace);
+            .And().AreNot(boundary);
 
         Types().That().ResideInNamespaceMatching(@"^CheeseAndScrewdriver\.Web\.Components(\..*)?$")
             .Should().NotDependOnAny(internals)
@@ -56,12 +58,8 @@ public class ArchitectureTests
     [Fact]
     public void Primary_port_signatures_and_nested_dtos_only_use_contract_data()
     {
-        var contracts = _domain.GetExportedTypes().Where(IsContract).ToArray();
-        var ports = _domain.GetExportedTypes()
-            .Where(type => type.IsInterface && !type.Name.EndsWith("Repository", StringComparison.Ordinal))
-            .ToArray();
+        var ports = _domain.GetExportedTypes().Where(IsPrimaryPort).ToArray();
         Assert.NotEmpty(ports);
-        Assert.All(ports, port => Assert.True(IsContract(port), $"{port.FullName} must reside in a feature Contracts namespace."));
 
         var visited = new HashSet<Type>();
         foreach (var port in ports)
@@ -76,14 +74,20 @@ public class ArchitectureTests
             }
         }
 
-        foreach (var dto in contracts.Where(type => !type.IsInterface))
+        foreach (var dto in _domain.GetExportedTypes().Where(IsDto))
         {
             CheckDataType(dto, dto.Name, visited);
         }
     }
 
-    private static bool IsContract(Type type) =>
-        type.Assembly == _domain && type.Namespace?.Split('.').Contains("Contracts", StringComparer.Ordinal) == true;
+    private static bool IsPrimaryPort(Type type) =>
+        type.Assembly == _domain && type.IsInterface && type.Namespace == _rootNamespace;
+
+    private static bool IsDto(Type type) =>
+        type.Assembly == _domain && !type.IsInterface && !type.IsEnum && type.Name.EndsWith("Dto", StringComparison.Ordinal);
+
+    private static bool IsBoundaryType(Type type) =>
+        IsPrimaryPort(type) || IsDto(type) || (type.Assembly == _domain && type.IsEnum);
 
     private static void CheckDataType(Type type, string path, HashSet<Type> visited)
     {
@@ -114,8 +118,8 @@ public class ArchitectureTests
             }
         }
 
-        Assert.True(IsContract(type) && !type.IsInterface,
-            $"{path} exposes {type.FullName}; use a contract DTO or an approved scalar/container.");
+        Assert.True(IsDto(type) || (type.Assembly == _domain && type.IsEnum),
+            $"{path} exposes {type.FullName}; use a type ending in Dto or an approved scalar/container.");
         if (!visited.Add(type) || type.IsEnum)
         {
             return;

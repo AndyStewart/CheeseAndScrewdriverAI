@@ -1,6 +1,6 @@
-namespace CheeseAndScrewdriver.ProductBrowsing.Contracts;
+namespace CheeseAndScrewdriver.ProductBrowsing;
 
-public sealed record ProductSummary(
+public sealed record ProductSummaryDto(
     int Id,
     string Name,
     string Description,

@@ -1,4 +1,4 @@
-using CheeseAndScrewdriver.Shopping.Contracts;
+using CheeseAndScrewdriver.Shopping;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CheeseAndScrewdriver.AcceptanceTests.Journeys;
@@ -11,5 +11,5 @@ public sealed class ShoppingBasket(IServiceProvider services, TestProductReposit
         await services.GetRequiredService<IBasket>().AddAsync(product.Id);
     }
 
-    public Task<BasketContents> View() => services.GetRequiredService<IBasket>().ViewAsync();
+    public Task<BasketContentsDto> View() => services.GetRequiredService<IBasket>().ViewAsync();
 }

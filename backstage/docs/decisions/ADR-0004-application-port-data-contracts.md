@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by ADR-0005
 
 ## Date
 
@@ -50,6 +50,6 @@ We considered allowing entities through primary ports and mapping in the UI. Thi
 
 ## Related changes
 
-- Code: [Product browsing contracts](../../../CheeseAndScrewdriver/ProductBrowsing/Contracts/), [product selection service](../../../CheeseAndScrewdriver/ProductBrowsing/ProductSelection.cs), [basket contracts](../../../CheeseAndScrewdriver/Shopping/Contracts/) and [Blazor product page](../../../CheeseAndScrewdriver.Web/Components/Pages/Home.razor).
-- Docs: [ADR-0002](ADR-0002-ports-and-adapters-architecture.md) and [decision index](index.md).
+- Code: [Product browsing](../../../CheeseAndScrewdriver/ProductBrowsing/), [product selection service](../../../CheeseAndScrewdriver/ProductBrowsing/ProductSelection.cs), [shopping](../../../CheeseAndScrewdriver/Shopping/) and [Blazor product page](../../../CheeseAndScrewdriver.Web/Components/Pages/Home.razor). ADR-0005 relocates the primary ports and DTOs.
+- Docs: [ADR-0002](ADR-0002-ports-and-adapters-architecture.md), [ADR-0005](ADR-0005-root-primary-ports-and-dto-naming.md) and [decision index](index.md).
 - Tests: [Architecture tests](../../../CheeseAndScrewdriver.ArchitectureTests/ArchitectureTests.cs) and existing [cheese expiry acceptance tests](../../../CheeseAndScrewdriver.AcceptanceTests/CheeseExpiryTests.cs).
