@@ -1,4 +1,5 @@
 using CheeseAndScrewdriver.ProductBrowsing;
+using CheeseAndScrewdriver.Shopping;
 using CheeseAndScrewdriver.Web.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -25,6 +26,8 @@ public sealed class StoreHost : IDisposable
             builder.ConfigureServices(services =>
             {
                 services.Replace(ServiceDescriptor.Scoped<IProductRepository>(_ => repository));
+                // One shared basket lets a test fill it before the page is requested.
+                services.Replace(ServiceDescriptor.Singleton<IBasket>(new Basket(repository)));
                 var initializer = services.Single(service =>
                     service.ServiceType == typeof(IHostedService) &&
                     service.ImplementationType == typeof(DatabaseInitializer));

@@ -40,6 +40,22 @@ public sealed class ProductSelection(IDocument document)
         return Task.CompletedTask;
     }
 
+    public Task ShowsBasketLines(params BasketLineShown[] expected)
+    {
+        var lines = BasketPanel().QuerySelectorAll(".basket-line")
+            .Select(element => new BasketLineShown(Text(element, ".name"), Text(element, ".price")));
+        Assert.Equal(expected, lines);
+        return Task.CompletedTask;
+    }
+
+    public Task ShowsBasketTotal(string expected)
+    {
+        Assert.Equal(expected, Text(BasketPanel(), ".basket-total"));
+        return Task.CompletedTask;
+    }
+
+    private IElement BasketPanel() => Assert.IsAssignableFrom<IElement>(document.QuerySelector("main .basket"));
+
     public Task ShowsEmptyBasket()
     {
         var basket = Assert.IsAssignableFrom<IElement>(document.QuerySelector("main .basket"));

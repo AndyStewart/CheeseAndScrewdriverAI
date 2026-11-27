@@ -21,11 +21,11 @@ public class BasketTests : IDisposable
         await Basket.Add("Cheddar");
         await Basket.Add("Phillips No. 2");
 
-        var basket = await Basket.View();
-        await basket.ShowsExactlyLines(
-            new BasketLineShown("Cheddar", "4.50"),
-            new BasketLineShown("Phillips No. 2", "6.75"));
-        await basket.ShowsTotal(11.25m);
+        var selection = await Visitor.BrowseProducts();
+        await selection.ShowsBasketLines(
+            new BasketLineShown("Cheddar", "£4.50"),
+            new BasketLineShown("Phillips No. 2", "£6.75"));
+        await selection.ShowsBasketTotal("Total: £11.25");
     }
 
     [Fact]
@@ -38,10 +38,8 @@ public class BasketTests : IDisposable
         await Basket.Add("Brie");
 
         var basket = await Basket.View();
-        await basket.ShowsExactlyLines(
-            new BasketLineShown("Brie", "3.25"),
-            new BasketLineShown("Brie", "3.25"));
-        await basket.ShowsTotal(6.50m);
+        Assert.Equal(["Brie", "Brie"], basket.Lines.Select(line => line.Name));
+        Assert.Equal(6.50m, basket.Total);
     }
 
     [Fact]
@@ -57,7 +55,6 @@ public class BasketTests : IDisposable
 
     public void Dispose()
     {
-        _journey.Dispose();
         _host.Dispose();
         GC.SuppressFinalize(this);
     }

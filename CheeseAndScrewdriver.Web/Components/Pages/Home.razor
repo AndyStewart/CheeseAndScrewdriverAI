@@ -69,5 +69,6 @@
     protected override async Task OnInitializedAsync()
     {
         products = await Selection.BrowseAsync();
+        contents = await Basket.ViewAsync();
     }
 }
