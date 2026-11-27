@@ -2,6 +2,12 @@
 
 An empty server-interactive Blazor application with Entity Framework Core and SQL Server, orchestrated locally by Aspire.
 
+## Solution structure
+
+`CheeseAndScrewdriver` is the framework-free domain assembly. It will contain feature-grouped application services, entities and port interfaces. `CheeseAndScrewdriver.Web` references it and will provide the Blazor and repository adapters. `CheeseAndScrewdriver.AppHost` orchestrates the web app and SQL Server.
+
+See [ADR-0002](backstage/docs/decisions/ADR-0002-ports-and-adapters-architecture.md) for the dependency boundaries. The domain assembly is currently empty; ports and adapters will be added with features.
+
 ## Run locally
 
 Install the .NET 10 SDK and start a Docker-compatible container runtime, then run:
