@@ -1,3 +1,4 @@
+using CheeseAndScrewdriver.CheeseBrowsing;
 using CheeseAndScrewdriver.Web.Components;
 using CheeseAndScrewdriver.Web.Data;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,9 @@ builder.Services.AddRazorComponents()
 builder.Services.AddDbContextFactory<StoreDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("store")
         ?? throw new InvalidOperationException("Connection string 'store' is not configured.")));
+builder.Services.AddScoped<ICheeseRepository, CheeseRepository>();
+builder.Services.AddScoped<ICheeseSelection, CheeseSelection>();
+builder.Services.AddHostedService<DatabaseInitializer>();
 
 var app = builder.Build();
 
@@ -30,3 +34,5 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+public partial class Program;

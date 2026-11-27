@@ -1,7 +1,42 @@
 ﻿@page "/"
+@using System.Globalization
+@using CheeseAndScrewdriver.CheeseBrowsing
+@inject ICheeseSelection Selection
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Cheese selection</PageTitle>
 
-<h1>Hello, world!</h1>
+<main>
+    <h1>Cheese selection</h1>
 
-Welcome to your new app.
+    @if (cheeses is null)
+    {
+        <p>Loading cheeses...</p>
+    }
+    else if (cheeses.Count == 0)
+    {
+        <p>No cheese available</p>
+    }
+    else
+    {
+        <ul class="cheese-selection">
+            @foreach (var cheese in cheeses)
+            {
+                <li class="cheese">
+                    <h2>@cheese.Name</h2>
+                    <p class="description">@cheese.Description</p>
+                    <p class="price">@cheese.Price.ToString("C2", Gbp) per item</p>
+                </li>
+            }
+        </ul>
+    }
+</main>
+
+@code {
+    private static readonly CultureInfo Gbp = CultureInfo.GetCultureInfo("en-GB");
+    private IReadOnlyList<Cheese>? cheeses;
+
+    protected override async Task OnInitializedAsync()
+    {
+        cheeses = await Selection.BrowseAsync();
+    }
+}

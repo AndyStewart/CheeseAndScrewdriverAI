@@ -1,0 +1,28 @@
+main {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    font-family: system-ui, sans-serif;
+}
+
+.cheese-selection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.cheese {
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+.cheese h2 {
+    margin-top: 0;
+}
+
+.price {
+    font-weight: 600;
+}

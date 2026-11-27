@@ -2,11 +2,8 @@
 
 Run with `dotnet test CheeseAndScrewdriver.AcceptanceTests`.
 
-These are executable specifications, not yet connected to the application. The
-journey drivers deliberately throw until the cheese feature provides the
-necessary setup and browsing boundaries; the tests are expected to fail.
-
-When connecting them, stock setup must isolate each scenario, the visitor must
-be unsigned in, and selection assertions must inspect what the visitor sees.
-`ShowsExactly` must check the complete list without requiring a particular
-order. `ShowsEmpty` must check the message and the absence of cheese entries.
+Each scenario hosts the web application and requests the selection anonymously.
+Stock is isolated in an in-memory repository, so these tests cover the rendered
+page and application port, but not SQL Server or browser-side behavior.
+`ShowsExactly` checks the complete list without requiring a particular order;
+`ShowsEmpty` checks the message and the absence of cheese entries.

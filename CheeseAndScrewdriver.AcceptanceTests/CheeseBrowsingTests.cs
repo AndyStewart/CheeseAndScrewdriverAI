@@ -1,9 +1,10 @@
 namespace CheeseAndScrewdriver.AcceptanceTests;
 
-public class CheeseBrowsingTests
+public class CheeseBrowsingTests : IDisposable
 {
-    private readonly Stock Stock = new();
-    private readonly Visitor Visitor = new();
+    private readonly BrowsingJourney journey = new();
+    private Stock Stock => journey.Stock;
+    private Visitor Visitor => journey.Visitor;
 
     [Fact]
     public async Task Visitor_browses_the_full_cheese_selection_without_signing_in()
@@ -34,4 +35,6 @@ public class CheeseBrowsingTests
 
     private static DisplayedCheese CheeseDisplayed(string name, string description, string price) =>
         new(name, description, price);
+
+    public void Dispose() => journey.Dispose();
 }
