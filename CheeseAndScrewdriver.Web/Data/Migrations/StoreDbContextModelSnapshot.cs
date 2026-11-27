@@ -21,13 +21,16 @@ namespace CheeseAndScrewdriver.Web.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("CheeseAndScrewdriver.CheeseBrowsing.Cheese", b =>
+            modelBuilder.Entity("CheeseAndScrewdriver.ProductBrowsing.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -43,12 +46,13 @@ namespace CheeseAndScrewdriver.Web.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Cheeses");
+                    b.ToTable("Products");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
+                            Category = 0,
                             Description = "Mature and crumbly",
                             Name = "Cheddar",
                             Price = 4.50m
@@ -56,9 +60,26 @@ namespace CheeseAndScrewdriver.Web.Data.Migrations
                         new
                         {
                             Id = 2,
+                            Category = 0,
                             Description = "Soft and creamy",
                             Name = "Brie",
                             Price = 3.25m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Category = 1,
+                            Description = "Cross-head for everyday screws",
+                            Name = "Phillips No. 2",
+                            Price = 6.75m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Category = 1,
+                            Description = "Slotted driver for flat screws",
+                            Name = "Flathead 5mm",
+                            Price = 5.00m
                         });
                 });
 #pragma warning restore 612, 618

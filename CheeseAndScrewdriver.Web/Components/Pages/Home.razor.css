@@ -5,7 +5,7 @@ main {
     font-family: system-ui, sans-serif;
 }
 
-.cheese-selection {
+.product-selection {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: 1rem;
@@ -13,13 +13,13 @@ main {
     padding: 0;
 }
 
-.cheese {
+.product {
     border: 1px solid #ccc;
     border-radius: 0.5rem;
     padding: 1rem;
 }
 
-.cheese h2 {
+.product h2 {
     margin-top: 0;
 }
 
