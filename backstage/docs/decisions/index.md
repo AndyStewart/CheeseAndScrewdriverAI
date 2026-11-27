@@ -1,3 +1,4 @@
 # Architecture Decision Records
 
 - [ADR-0001: Online Store Technology Stack](ADR-0001-online-store-technology-stack.md) — Accepted
+- [ADR-0002: Ports and Adapters Architecture](ADR-0002-ports-and-adapters-architecture.md) — Accepted
