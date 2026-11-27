@@ -16,8 +16,8 @@ public record DisplayedCheese(string Name, string Description, string Price);
 
 public sealed class BrowsingJourney : IDisposable
 {
-    private readonly WebApplicationFactory<Program> application;
-    private readonly HttpClient client;
+    private readonly WebApplicationFactory<Program> _application;
+    private readonly HttpClient _client;
 
     public Stock Stock { get; }
     public Visitor Visitor { get; }
@@ -26,7 +26,7 @@ public sealed class BrowsingJourney : IDisposable
     {
         var repository = new TestCheeseRepository();
         Stock = new Stock(repository);
-        application = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        _application = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:store", "Server=unused;Database=unused;User Id=unused;Password=unused;TrustServerCertificate=True");
             builder.ConfigureServices(services =>
@@ -38,17 +38,17 @@ public sealed class BrowsingJourney : IDisposable
                 services.Remove(initializer);
             });
         });
-        client = application.CreateClient(new WebApplicationFactoryClientOptions
+        _client = _application.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost")
         });
-        Visitor = new Visitor(client);
+        Visitor = new Visitor(_client);
     }
 
     public void Dispose()
     {
-        client.Dispose();
-        application.Dispose();
+        _client.Dispose();
+        _application.Dispose();
     }
 }
 
