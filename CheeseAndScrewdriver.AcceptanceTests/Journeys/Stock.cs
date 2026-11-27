@@ -11,7 +11,8 @@ public sealed class Stock(TestProductRepository repository)
             Name = cheese.Name,
             Description = cheese.Description,
             Price = cheese.Price,
-            Category = ProductCategory.Cheese
+            Category = ProductCategory.Cheese,
+            ExpiryDate = cheese.ExpiryDate
         }));
         return Task.CompletedTask;
     }

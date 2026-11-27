@@ -11,6 +11,8 @@ public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContex
     {
         modelBuilder.Entity<Product>(product =>
         {
+            // Acceptance-test scaffold; persistence will be added with the expiry feature.
+            product.Ignore(p => p.ExpiryDate);
             product.Property(p => p.Name).IsRequired();
             product.Property(p => p.Description).IsRequired();
             product.Property(p => p.Price).HasPrecision(18, 2);
