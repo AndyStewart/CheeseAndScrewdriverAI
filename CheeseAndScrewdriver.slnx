@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CheeseAndScrewdriver.AppHost/CheeseAndScrewdriver.AppHost.csproj" />
+  <Project Path="CheeseAndScrewdriver.Web/CheeseAndScrewdriver.Web.csproj" />
+</Solution>
