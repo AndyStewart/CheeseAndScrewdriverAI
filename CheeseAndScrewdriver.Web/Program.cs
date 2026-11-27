@@ -1,3 +1,4 @@
+using CheeseAndScrewdriver.Shopping;
 using CheeseAndScrewdriver.ProductBrowsing;
 using CheeseAndScrewdriver.Web.Components;
 using CheeseAndScrewdriver.Web.Data;
@@ -13,6 +14,7 @@ builder.Services.AddDbContextFactory<StoreDbContext>(options =>
         ?? throw new InvalidOperationException("Connection string 'store' is not configured.")));
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductSelection, ProductSelection>();
+builder.Services.AddScoped<IBasket, Basket>();
 builder.Services.AddHostedService<DatabaseInitializer>();
 
 var app = builder.Build();

@@ -1,12 +1,6 @@
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using CheeseAndScrewdriver.ProductBrowsing;
-using CheeseAndScrewdriver.Web.Data;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 
 namespace CheeseAndScrewdriver.AcceptanceTests;
 
@@ -26,42 +20,10 @@ public record DisplayedCheese(string Name, string Description, string Price)
 public record DisplayedScrewdriver(string Name, string Description, string Price)
     : DisplayedProduct(Name, Description, Price);
 
-public sealed class BrowsingJourney : IDisposable
+public sealed class BrowsingJourney(StoreHost host)
 {
-    private readonly WebApplicationFactory<Program> _application;
-    private readonly HttpClient _client;
-
-    public Stock Stock { get; }
-    public Visitor Visitor { get; }
-
-    public BrowsingJourney()
-    {
-        var repository = new TestProductRepository();
-        Stock = new Stock(repository);
-        _application = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-        {
-            builder.UseSetting("ConnectionStrings:store", "Server=unused;Database=unused;User Id=unused;Password=unused;TrustServerCertificate=True");
-            builder.ConfigureServices(services =>
-            {
-                services.Replace(ServiceDescriptor.Scoped<IProductRepository>(_ => repository));
-                var initializer = services.Single(service =>
-                    service.ServiceType == typeof(IHostedService) &&
-                    service.ImplementationType == typeof(DatabaseInitializer));
-                services.Remove(initializer);
-            });
-        });
-        _client = _application.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost")
-        });
-        Visitor = new Visitor(_client);
-    }
-
-    public void Dispose()
-    {
-        _client.Dispose();
-        _application.Dispose();
-    }
+    public Stock Stock { get; } = new(host.Repository);
+    public Visitor Visitor { get; } = new(host.Client);
 }
 
 public sealed class TestProductRepository : IProductRepository
@@ -102,11 +64,18 @@ public sealed class Stock(TestProductRepository repository)
 
     public Task NoScrewdrivers() => Screwdrivers();
 
-    private void SetCategory(ProductCategory category, IEnumerable<Product> products) =>
-        repository.Products = repository.Products
+    private void SetCategory(ProductCategory category, IEnumerable<Product> products)
+    {
+        var all = repository.Products
             .Where(product => product.Category != category)
             .Concat(products)
             .ToArray();
+        for (var i = 0; i < all.Length; i++)
+        {
+            all[i].Id = i + 1;
+        }
+        repository.Products = all;
+    }
 }
 
 public sealed class Visitor(HttpClient client)
@@ -154,6 +123,15 @@ public sealed class ProductSelection(IDocument document)
     {
         var main = Assert.IsAssignableFrom<IElement>(document.QuerySelector("main"));
         Assert.DoesNotContain(main.QuerySelectorAll("p"), element => element.TextContent.Trim().StartsWith("No ", StringComparison.Ordinal));
+        return Task.CompletedTask;
+    }
+
+    public Task ShowsEmptyBasket()
+    {
+        var basket = Assert.IsAssignableFrom<IElement>(document.QuerySelector("main .basket"));
+        Assert.Contains(basket.QuerySelectorAll("p"), element => element.TextContent.Trim() == "Your basket is empty");
+        Assert.Empty(basket.QuerySelectorAll(".basket-line"));
+        Assert.Null(basket.QuerySelector(".basket-total"));
         return Task.CompletedTask;
     }
 

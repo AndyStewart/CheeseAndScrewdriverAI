@@ -2,7 +2,10 @@ namespace CheeseAndScrewdriver.AcceptanceTests;
 
 public class ProductBrowsingTests : IDisposable
 {
-    private readonly BrowsingJourney _journey = new();
+    private readonly StoreHost _host = new();
+    private readonly BrowsingJourney _journey;
+    public ProductBrowsingTests() => _journey = new(_host);
+
     private Stock Stock => _journey.Stock;
     private Visitor Visitor => _journey.Visitor;
 
@@ -72,7 +75,7 @@ public class ProductBrowsingTests : IDisposable
 
     public void Dispose()
     {
-        _journey.Dispose();
+        _host.Dispose();
         GC.SuppressFinalize(this);
     }
 }

@@ -1,7 +1,9 @@
 ﻿@page "/"
 @using System.Globalization
 @using CheeseAndScrewdriver.ProductBrowsing
+@using CheeseAndScrewdriver.Shopping
 @inject IProductSelection Selection
+@inject IBasket Basket
 
 <PageTitle>Product selection</PageTitle>
 
@@ -25,15 +27,44 @@
                     <h2>@product.Name</h2>
                     <p class="description">@product.Description</p>
                     <p class="price">@product.Price.ToString("C2", Gbp) per item</p>
+                    <button type="button" class="add" @onclick="() => AddAsync(product.Id)">Add</button>
                 </li>
             }
         </ul>
     }
+
+    <section class="basket">
+        <h2>Basket</h2>
+        @if (contents.Lines.Count == 0)
+        {
+            <p>Your basket is empty</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var line in contents.Lines)
+                {
+                    <li class="basket-line">
+                        <span class="name">@line.Name</span>
+                        <span class="price">@line.Price.ToString("C2", Gbp)</span>
+                    </li>
+                }
+            </ul>
+            <p class="basket-total">Total: @contents.Total.ToString("C2", Gbp)</p>
+        }
+    </section>
 </main>
 
 @code {
     private static readonly CultureInfo Gbp = CultureInfo.GetCultureInfo("en-GB");
     private IReadOnlyList<Product>? products;
+    private BasketContents contents = new([]);
+
+    private async Task AddAsync(int productId)
+    {
+        await Basket.AddAsync(productId);
+        contents = await Basket.ViewAsync();
+    }
 
     protected override async Task OnInitializedAsync()
     {

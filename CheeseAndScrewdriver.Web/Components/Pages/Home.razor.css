@@ -26,3 +26,22 @@ main {
 .price {
     font-weight: 600;
 }
+
+.basket {
+    margin-top: 2rem;
+    border-top: 1px solid #ccc;
+}
+
+.basket-line {
+    display: flex;
+    justify-content: space-between;
+}
+
+.basket ul {
+    list-style: none;
+    padding: 0;
+}
+
+.basket-total {
+    font-weight: 600;
+}
