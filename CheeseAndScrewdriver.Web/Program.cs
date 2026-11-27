@@ -15,6 +15,7 @@ builder.Services.AddDbContextFactory<StoreDbContext>(options =>
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductSelection, ProductSelection>();
 builder.Services.AddScoped<IBasket, Basket>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHostedService<DatabaseInitializer>();
 
 var app = builder.Build();

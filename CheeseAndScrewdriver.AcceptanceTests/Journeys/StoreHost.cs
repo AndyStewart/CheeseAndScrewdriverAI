@@ -13,19 +13,22 @@ public sealed class StoreHost : IDisposable
 {
     private readonly WebApplicationFactory<Program> _application;
 
+    public static DateOnly Today { get; } = new(2030, 4, 1);
     public TestProductRepository Repository { get; } = new();
     public HttpClient Client { get; }
     public IServiceProvider Services => _application.Services;
 
-    public StoreHost()
+    public StoreHost(DateTimeOffset? utcNow = null)
     {
         var repository = Repository;
+        var clock = new FixedTimeProvider(utcNow ?? new DateTimeOffset(2030, 4, 1, 12, 0, 0, TimeSpan.Zero));
         _application = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:store", "Server=unused;Database=unused;User Id=unused;Password=unused;TrustServerCertificate=True");
             builder.ConfigureServices(services =>
             {
                 services.Replace(ServiceDescriptor.Scoped<IProductRepository>(_ => repository));
+                services.Replace(ServiceDescriptor.Singleton<TimeProvider>(clock));
                 // One shared basket lets a test fill it before the page is requested.
                 services.Replace(ServiceDescriptor.Singleton<IBasket>(new Basket(repository)));
                 var initializer = services.Single(service =>

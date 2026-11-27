@@ -30,7 +30,7 @@ public class CheeseExpiryTests : IDisposable
     [InlineData(3)]
     public async Task Visitor_sees_going_off_soon_for_cheese_expiring_today_or_within_three_days(int daysUntilExpiry)
     {
-        var expiry = TodayInUk().AddDays(daysUntilExpiry);
+        var expiry = StoreHost.Today.AddDays(daysUntilExpiry);
         await _journey.Stock.Cheeses(new StockedCheese("Cheddar", "Mature and crumbly", 4.50m, expiry));
         await _journey.Stock.NoScrewdrivers();
 
@@ -43,7 +43,7 @@ public class CheeseExpiryTests : IDisposable
     [Fact]
     public async Task Visitor_sees_no_expiry_status_for_cheese_expiring_after_three_days()
     {
-        var expiry = TodayInUk().AddDays(4);
+        var expiry = StoreHost.Today.AddDays(4);
         await _journey.Stock.Cheeses(new StockedCheese("Cheddar", "Mature and crumbly", 4.50m, expiry));
         await _journey.Stock.NoScrewdrivers();
 
@@ -56,7 +56,7 @@ public class CheeseExpiryTests : IDisposable
     [Fact]
     public async Task Visitor_sees_expired_cheese_and_can_add_it_to_the_basket()
     {
-        var expiry = TodayInUk().AddDays(-1);
+        var expiry = StoreHost.Today.AddDays(-1);
         await _journey.Stock.Cheeses(new StockedCheese("Cheddar", "Mature and crumbly", 4.50m, expiry));
         await _journey.Stock.NoScrewdrivers();
         await _journey.Basket.Add("Cheddar");
@@ -72,7 +72,7 @@ public class CheeseExpiryTests : IDisposable
     [Fact]
     public async Task Visitor_sees_expiry_only_in_the_product_list_not_the_basket()
     {
-        var expiry = TodayInUk();
+        var expiry = StoreHost.Today;
         await _journey.Stock.Cheeses(new StockedCheese("Cheddar", "Mature and crumbly", 4.50m, expiry));
         await _journey.Stock.NoScrewdrivers();
         await _journey.Basket.Add("Cheddar");
@@ -84,9 +84,18 @@ public class CheeseExpiryTests : IDisposable
         selection.ShowsExpiryDate("Cheddar", expiry);
     }
 
-    private static DateOnly TodayInUk() =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(
-            DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/London")).DateTime);
+    [Fact]
+    public async Task Visitor_sees_status_using_the_uk_date_during_british_summer_time()
+    {
+        using var host = new StoreHost(new DateTimeOffset(2030, 6, 30, 23, 30, 0, TimeSpan.Zero));
+        var journey = new BrowsingJourney(host);
+        await journey.Stock.Cheeses(new StockedCheese("Cheddar", "Mature and crumbly", 4.50m, new DateOnly(2030, 6, 30)));
+        await journey.Stock.NoScrewdrivers();
+
+        var selection = await journey.Visitor.BrowseProducts();
+
+        selection.ShowsExpired("Cheddar");
+    }
 
     public void Dispose()
     {

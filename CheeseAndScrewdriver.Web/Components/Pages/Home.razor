@@ -4,6 +4,7 @@
 @using CheeseAndScrewdriver.Shopping
 @inject IProductSelection Selection
 @inject IBasket Basket
+@inject TimeProvider Clock
 
 <PageTitle>Product selection</PageTitle>
 
@@ -27,6 +28,18 @@
                     <h2>@product.Name</h2>
                     <p class="description">@product.Description</p>
                     <p class="price">@product.Price.ToString("C2", Gbp) per item</p>
+                    @if (product is Cheese cheese)
+                    {
+                        <p class="expiry">Expiry date: @cheese.ExpiryDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</p>
+                        @if (cheese.ExpiryStatusOn(today) == CheeseExpiryStatus.Expired)
+                        {
+                            <p class="expiry-status">Expired</p>
+                        }
+                        else if (cheese.ExpiryStatusOn(today) == CheeseExpiryStatus.GoingOffSoon)
+                        {
+                            <p class="expiry-status">Going off soon</p>
+                        }
+                    }
                     <button type="button" class="add" @onclick="() => AddAsync(product.Id)">Add</button>
                 </li>
             }
@@ -57,8 +70,10 @@
 
 @code {
     private static readonly CultureInfo Gbp = CultureInfo.GetCultureInfo("en-GB");
+    private static readonly TimeZoneInfo UkTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
     private IReadOnlyList<Product>? products;
     private BasketContents contents = new([]);
+    private DateOnly today;
 
     private async Task AddAsync(int productId)
     {
@@ -68,6 +83,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Clock.GetUtcNow(), UkTimeZone).DateTime);
         products = await Selection.BrowseAsync();
         contents = await Basket.ViewAsync();
     }
