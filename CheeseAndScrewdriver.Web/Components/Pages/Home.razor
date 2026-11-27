@@ -1,10 +1,9 @@
 ﻿@page "/"
 @using System.Globalization
-@using CheeseAndScrewdriver.ProductBrowsing
-@using CheeseAndScrewdriver.Shopping
+@using CheeseAndScrewdriver.ProductBrowsing.Contracts
+@using CheeseAndScrewdriver.Shopping.Contracts
 @inject IProductSelection Selection
 @inject IBasket Basket
-@inject TimeProvider Clock
 
 <PageTitle>Product selection</PageTitle>
 
@@ -28,14 +27,14 @@
                     <h2>@product.Name</h2>
                     <p class="description">@product.Description</p>
                     <p class="price">@product.Price.ToString("C2", Gbp) per item</p>
-                    @if (product is Cheese cheese)
+                    @if (product.ExpiryDate is { } expiryDate)
                     {
-                        <p class="expiry">Expiry date: @cheese.ExpiryDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</p>
-                        @if (cheese.ExpiryStatusOn(today) == CheeseExpiryStatus.Expired)
+                        <p class="expiry">Expiry date: @expiryDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</p>
+                        @if (product.ExpiryStatus == CheeseExpiryStatus.Expired)
                         {
                             <p class="expiry-status">Expired</p>
                         }
-                        else if (cheese.ExpiryStatusOn(today) == CheeseExpiryStatus.GoingOffSoon)
+                        else if (product.ExpiryStatus == CheeseExpiryStatus.GoingOffSoon)
                         {
                             <p class="expiry-status">Going off soon</p>
                         }
@@ -70,10 +69,8 @@
 
 @code {
     private static readonly CultureInfo Gbp = CultureInfo.GetCultureInfo("en-GB");
-    private static readonly TimeZoneInfo UkTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
-    private IReadOnlyList<Product>? products;
+    private IReadOnlyList<ProductSummary>? products;
     private BasketContents contents = new([]);
-    private DateOnly today;
 
     private async Task AddAsync(int productId)
     {
@@ -83,7 +80,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Clock.GetUtcNow(), UkTimeZone).DateTime);
         products = await Selection.BrowseAsync();
         contents = await Basket.ViewAsync();
     }

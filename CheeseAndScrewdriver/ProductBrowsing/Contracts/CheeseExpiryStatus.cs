@@ -1,4 +1,4 @@
-namespace CheeseAndScrewdriver.ProductBrowsing;
+namespace CheeseAndScrewdriver.ProductBrowsing.Contracts;
 
 public enum CheeseExpiryStatus
 {

@@ -1,3 +1,5 @@
+using CheeseAndScrewdriver.ProductBrowsing.Contracts;
+
 namespace CheeseAndScrewdriver.ProductBrowsing;
 
 public sealed class Cheese : Product

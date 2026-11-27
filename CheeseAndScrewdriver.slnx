@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="CheeseAndScrewdriver.AcceptanceTests/CheeseAndScrewdriver.AcceptanceTests.csproj" />
+  <Project Path="CheeseAndScrewdriver.ArchitectureTests/CheeseAndScrewdriver.ArchitectureTests.csproj" />
   <Project Path="CheeseAndScrewdriver.AppHost/CheeseAndScrewdriver.AppHost.csproj" />
   <Project Path="CheeseAndScrewdriver.Web/CheeseAndScrewdriver.Web.csproj" />
   <Project Path="CheeseAndScrewdriver/CheeseAndScrewdriver.csproj" />

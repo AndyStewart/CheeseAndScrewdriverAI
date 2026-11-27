@@ -1,4 +1,4 @@
-using CheeseAndScrewdriver.Shopping;
+using CheeseAndScrewdriver.Shopping.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CheeseAndScrewdriver.AcceptanceTests.Journeys;

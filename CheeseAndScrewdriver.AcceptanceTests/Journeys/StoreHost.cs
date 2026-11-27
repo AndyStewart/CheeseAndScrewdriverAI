@@ -1,5 +1,6 @@
 using CheeseAndScrewdriver.ProductBrowsing;
 using CheeseAndScrewdriver.Shopping;
+using CheeseAndScrewdriver.Shopping.Contracts;
 using CheeseAndScrewdriver.Web.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;

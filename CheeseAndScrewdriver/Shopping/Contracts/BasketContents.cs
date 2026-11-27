@@ -1,4 +1,4 @@
-namespace CheeseAndScrewdriver.Shopping;
+namespace CheeseAndScrewdriver.Shopping.Contracts;
 
 public sealed record BasketContents(IReadOnlyList<BasketLine> Lines)
 {

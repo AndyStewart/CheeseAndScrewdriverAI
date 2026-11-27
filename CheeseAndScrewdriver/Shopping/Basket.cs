@@ -1,4 +1,5 @@
 using CheeseAndScrewdriver.ProductBrowsing;
+using CheeseAndScrewdriver.Shopping.Contracts;
 
 namespace CheeseAndScrewdriver.Shopping;
 
